@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCIENCE WARS 🔬</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#050810;--panel:#0d1117;--border:#1e2a3a;--accent:#00f5ff;--accent2:#ff6b00;--green:#00ff88;--red:#ff2d55;--gold:#ffd700;--text:#e8f4fd;--muted:#4a6278}
+body{background:var(--bg);font-family:Arial,sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;user-select:none}
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:999}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--d) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:0.1}to{opacity:0.8}}
+.screen{display:none;position:relative;z-index:10}
+.screen.active{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+h1{font-family:'Impact',Arial,sans-serif;font-size:clamp(2.2rem,8vw,4.5rem);font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:glitch 4s infinite;line-height:1.1}
+@keyframes glitch{0%,95%,100%{filter:none;transform:none}96%{filter:hue-rotate(90deg);transform:translateX(-2px)}97%{filter:hue-rotate(-90deg);transform:translateX(2px)}98%{filter:none;transform:none}}
+.tagline{color:var(--muted);font-size:0.9rem;letter-spacing:3px;margin-top:8px;margin-bottom:32px}
+.stats-bar{display:flex;gap:24px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 28px;margin-bottom:28px}
+.stat-v{font-family:'Impact',Arial,sans-serif;font-size:1.5rem;font-weight:700;color:var(--accent)}
+.stat-l{font-size:0.65rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.big-btn{background:linear-gradient(135deg,var(--accent),#0099ff);border:none;border-radius:14px;padding:16px 40px;color:#000;font-family:'Impact',Arial,sans-serif;font-size:1.1rem;font-weight:700;cursor:pointer;letter-spacing:2px;transition:all 0.2s;margin:6px}
+.big-btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,245,255,0.3)}
+.sec-btn{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:12px;padding:13px 28px;color:var(--text);font-family:'Impact',Arial,sans-serif;font-size:0.9rem;cursor:pointer;margin:6px;transition:all 0.2s}
+.sec-btn:hover{border-color:var(--accent)}
+.hud{width:100%;background:rgba(5,8,16,0.95);border-bottom:2px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+.hp-wrap{flex:1}
+.hp-lbl{font-size:0.6rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.hp-bar{height:10px;background:rgba(255,255,255,0.08);border-radius:100px;overflow:hidden}
+.hp-fill{height:100%;background:linear-gradient(90deg,#00e676,#69f0ae);border-radius:100px;transition:width 0.4s,background 0.4s}
+.score-hud{text-align:center;min-width:55px}
+.score-hud .v{font-family:'Impact',Arial,sans-serif;font-size:1.5rem;font-weight:700;color:var(--gold);line-height:1}
+.score-hud .l{font-size:0.6rem;color:var(--muted);letter-spacing:2px}
+.streak-hud{text-align:center;min-width:55px}
+.streak-hud .v{font-family:'Impact',Arial,sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent2);line-height:1}
+.streak-hud .l{font-size:0.6rem;color:var(--muted);letter-spacing:2px}
+.timer-hud{position:relative;width:48px;height:48px;flex-shrink:0}
+.timer-svg{width:48px;height:48px;transform:rotate(-90deg)}
+.timer-ring{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:125.6;transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Impact',Arial,sans-serif;font-size:0.85rem;font-weight:700;color:var(--accent)}
+.game-content{width:100%;max-width:640px;margin:0 auto;padding:20px;display:flex;flex-direction:column;align-items:center}
+.enemy-area{display:flex;align-items:center;gap:16px;margin-bottom:18px;background:var(--panel);border:2px solid var(--border);border-radius:20px;padding:18px;width:100%;animation:slideIn 0.3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.enemy-sprite{font-size:3.2rem;animation:float 3s ease-in-out infinite;flex-shrink:0}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.enemy-info{flex:1}
+.enemy-topic{font-size:0.65rem;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:6px;font-weight:700}
+.enemy-hp-bar{height:7px;background:rgba(255,255,255,0.08);border-radius:100px;overflow:hidden;margin-top:8px}
+.enemy-hp-fill{height:100%;background:linear-gradient(90deg,#ff1744,#ff6090);border-radius:100px;transition:width 0.5s}
+.question-text{font-size:1.05rem;font-weight:700;line-height:1.55;color:var(--text)}
+.options{display:flex;flex-direction:column;gap:10px;width:100%}
+.opt{background:rgba(255,255,255,0.03);border:2px solid var(--border);border-radius:14px;padding:14px 18px;cursor:pointer;transition:all 0.18s;color:var(--text);font-family:Arial,sans-serif;font-weight:700;font-size:0.95rem;text-align:left;display:flex;align-items:center;gap:12px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(0,245,255,0.05);transform:translateX(6px)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--green);background:rgba(0,255,136,0.08);animation:pop 0.3s ease}
+.opt.wrong{border-color:var(--red);background:rgba(255,45,85,0.08);animation:shake 0.4s ease}
+.opt.reveal{border-color:var(--green);background:rgba(0,255,136,0.04)}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opt-letter{width:30px;height:30px;border-radius:8px;background:rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-family:'Impact',Arial,sans-serif;font-size:0.75rem;font-weight:700;flex-shrink:0}
+.feedback{border-radius:14px;padding:14px 18px;font-weight:700;font-size:0.95rem;line-height:1.5;display:none;animation:slideIn 0.3s ease;width:100%;margin:12px 0}
+.feedback.correct{display:block;background:rgba(0,255,136,0.08);border:2px solid rgba(0,255,136,0.3);color:var(--green)}
+.feedback.wrong{display:block;background:rgba(255,45,85,0.08);border:2px solid rgba(255,45,85,0.3);color:#ff8fab}
+.nxt-btn{width:100%;background:linear-gradient(135deg,var(--accent2),#ff9500);border:none;border-radius:14px;padding:16px;color:white;font-family:'Impact',Arial,sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:all 0.2s;display:none;margin-top:6px}
+.nxt-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,107,0,0.4)}
+.nxt-btn.show{display:block;animation:slideIn 0.3s ease}
+.dmg-float{position:fixed;font-family:'Impact',Arial,sans-serif;font-size:1.8rem;font-weight:900;pointer-events:none;z-index:998;animation:floatUp 1.2s ease forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.4)}}
+.combo{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Impact',Arial,sans-serif;font-size:2.5rem;font-weight:900;color:var(--gold);text-shadow:0 0 40px rgba(255,215,0,0.8);pointer-events:none;z-index:997;animation:comboAnim 1.5s ease forwards}
+@keyframes comboAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(0.8)}}
+.go-content{text-align:center;max-width:480px}
+.go-sprite{font-size:5rem;margin-bottom:16px;animation:float 3s ease-in-out infinite}
+.go-title{font-family:'Impact',Arial,sans-serif;font-size:clamp(1.8rem,6vw,3rem);font-weight:900;margin-bottom:8px}
+.final-score{font-family:'Impact',Arial,sans-serif;font-size:3.5rem;font-weight:700;color:var(--gold);margin:16px 0}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:20px 0}
+.stat-box{background:var(--panel);border:2px solid var(--border);border-radius:12px;padding:14px}
+.stat-box .v{font-family:'Impact',Arial,sans-serif;font-size:1.4rem;font-weight:700;color:var(--accent)}
+.stat-box .l{font-size:0.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+.music-btn{position:fixed;bottom:20px;right:20px;z-index:500;background:rgba(0,245,255,0.1);border:1px solid var(--accent);border-radius:50px;padding:8px 16px;color:var(--accent);font-family:Arial,sans-serif;font-weight:700;font-size:0.85rem;cursor:pointer;transition:all 0.2s}
+.music-btn:hover{background:rgba(0,245,255,0.2)}
+.q-counter{font-size:0.75rem;color:var(--muted);margin-bottom:12px;letter-spacing:1px;align-self:flex-start}
+#gameScreen.active{justify-content:flex-start;padding:0}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()">🎵 MUSIC OFF</button>
+
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <h1>SCIENCE WARS</h1>
+  <div class="tagline">⚡ 5TH GRADE STAAR · 171 QUESTIONS · ALL TOPICS ⚡</div>
+  <div class="stats-bar">
+    <div><div class="stat-v" id="hTotalScore">0</div><div class="stat-l">Best Score</div></div>
+    <div><div class="stat-v" id="hBestStreak">0</div><div class="stat-l">Best Streak</div></div>
+    <div><div class="stat-v" id="hGames">0</div><div class="stat-l">Games</div></div>
+  </div>
+  <button class="big-btn" onclick="startGame()">▶ PLAY NOW</button>
+  <div style="color:var(--muted);font-size:0.8rem;margin-top:16px;text-align:center;max-width:400px">
+    Life Science · Earth Science · Physical Science · Scientific Process<br>171 unique questions shuffled every game
+  </div>
+</div>
+
+<!-- GAME -->
+<div class="screen" id="gameScreen">
+  <div class="hud">
+    <div class="hp-wrap">
+      <div class="hp-lbl">❤️ PLAYER HP</div>
+      <div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+    </div>
+    <div class="score-hud"><div class="v" id="hudScore">0</div><div class="l">SCORE</div></div>
+    <div class="streak-hud"><div class="v" id="hudStreak">0🔥</div><div class="l">STREAK</div></div>
+    <div class="timer-hud">
+      <svg class="timer-svg" viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+        <circle cx="22" cy="22" r="20" fill="none" class="timer-ring" id="timerRing" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-txt" id="timerTxt">20</div>
+    </div>
+  </div>
+  <div class="game-content">
+    <div class="q-counter" id="qCounter">Question 1 of 171</div>
+    <div class="enemy-area" id="enemyArea">
+      <div class="enemy-sprite" id="enemySprite">🧬</div>
+      <div class="enemy-info">
+        <div class="enemy-topic" id="enemyTopic">LOADING</div>
+        <div class="question-text" id="questionText">Get ready...</div>
+        <div class="enemy-hp-bar"><div class="enemy-hp-fill" id="enemyHpFill" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="options" id="optionsDiv"></div>
+    <div class="feedback" id="feedbackDiv"></div>
+    <button class="nxt-btn" id="nxtBtn" onclick="nextQuestion()">NEXT ENEMY ▶</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen" id="gameoverScreen">
+  <div class="go-content">
+    <div class="go-sprite" id="goSprite">💀</div>
+    <div class="go-title" id="goTitle" style="color:var(--red)">GAME OVER</div>
+    <div class="final-score" id="finalScore">0 <span style="font-size:1.2rem;color:var(--muted)">PTS</span></div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="v" id="goCorrect">0</div><div class="l">Correct</div></div>
+      <div class="stat-box"><div class="v" id="goStreak">0</div><div class="l">Best Streak</div></div>
+      <div class="stat-box"><div class="v" id="goAccuracy">0%</div><div class="l">Accuracy</div></div>
+    </div>
+    <button class="big-btn" onclick="startGame()">PLAY AGAIN</button>
+    <button class="sec-btn" onclick="showScreen('homeScreen')">HOME</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"A hawk eats a snake. The snake eats a frog. The frog eats a grasshopper. What would MOST LIKELY happen if all the frogs disappeared?",o:["The hawk population would increase", "The snake population would decrease and grasshoppers would increase", "The grass would stop growing", "The hawk would start eating grasshoppers"],a:1,t:"Food Webs"},
+  {q:"In a food web energy flows from sun to grass to rabbits to foxes. Which organism is the producer?",o:["Rabbit", "Fox", "Grass", "Sun"],a:2,t:"Food Webs"},
+  {q:"If the fox population doubles in a food web what would MOST LIKELY happen to the rabbit population?",o:["Rabbit population increases", "Rabbit population decreases", "Rabbit population stays the same", "Eagles would eat more grass"],a:1,t:"Food Webs"},
+  {q:"Which correctly shows the direction energy flows in a food chain?",o:["Fox to Rabbit to Grass", "Sun to Grass to Rabbit to Fox", "Rabbit to Fox to Grass", "Grass to Sun to Rabbit"],a:1,t:"Food Webs"},
+  {q:"Maria studies a pond with algae small fish large fish and herons. Which organism is the first consumer?",o:["Algae", "Small fish", "Large fish", "Heron"],a:1,t:"Food Chains"},
+  {q:"In a food chain which organism receives the MOST energy?",o:["The top predator", "The animal in the middle", "The producer", "All organisms receive equal energy"],a:2,t:"Food Chains"},
+  {q:"In the food chain oak tree to caterpillar to robin to hawk the caterpillar is best described as a...",o:["producer", "primary consumer", "secondary consumer", "decomposer"],a:1,t:"Food Chains"},
+  {q:"A mushroom breaks down a fallen log. The mushroom is BEST classified as a...",o:["producer", "primary consumer", "decomposer", "predator"],a:2,t:"Producers Consumers Decomposers"},
+  {q:"Which of the following is an example of a producer?",o:["A deer eating grass", "A hawk eating a mouse", "A cactus making food from sunlight", "A worm breaking down dead leaves"],a:2,t:"Producers Consumers Decomposers"},
+  {q:"Decomposers are important to an ecosystem because they...",o:["eat other animals for energy", "make their own food from sunlight", "break down dead organisms and return nutrients to soil", "compete with producers for sunlight"],a:2,t:"Producers Consumers Decomposers"},
+  {q:"A student claims all consumers eat plants. Is the student correct?",o:["Yes all consumers only eat plants", "No some consumers eat other animals", "Yes consumers and producers both eat plants", "No consumers make their own food"],a:1,t:"Producers Consumers Decomposers"},
+  {q:"A forest has trees deer wolves bacteria and a river. What term BEST describes all of these things together?",o:["A habitat", "A food chain", "An ecosystem", "A population"],a:2,t:"Ecosystems"},
+  {q:"Which of the following is a nonliving part of an ecosystem?",o:["Grass", "Bacteria", "Sunlight", "Mushroom"],a:2,t:"Ecosystems"},
+  {q:"A drought causes most grassland plants to die. Which organisms would be MOST directly affected first?",o:["The top predators", "The herbivores that eat the plants", "The decomposers", "The carnivores"],a:1,t:"Ecosystems"},
+  {q:"A polar bear has thick white fur and a thick layer of fat. These features BEST help the polar bear...",o:["blend in with sand dunes", "stay warm and camouflage in snow", "swim faster than fish", "find food in tropical forests"],a:1,t:"Animal Adaptations"},
+  {q:"A cactus has thick waxy skin and stores water in its stem. These adaptations help the cactus survive in...",o:["rainforests", "cold tundra", "dry desert", "deep ocean"],a:2,t:"Animal Adaptations"},
+  {q:"A stick insect looks exactly like a twig. This adaptation MOST LIKELY helps it...",o:["attract mates", "find water", "hide from predators", "climb trees faster"],a:2,t:"Animal Adaptations"},
+  {q:"A duck has webbed feet and waterproof feathers. These adaptations are MOST useful for...",o:["digging underground burrows", "swimming and living near water", "climbing tall trees", "running fast on land"],a:1,t:"Animal Adaptations"},
+  {q:"A dog is trained to sit when its owner says sit. This behavior is BEST described as...",o:["an inherited trait", "a learned behavior", "a physical adaptation", "a genetic mutation"],a:1,t:"Inherited vs Learned Traits"},
+  {q:"A bird is born knowing how to build a specific type of nest. This is an example of...",o:["a learned behavior", "an inherited trait", "an adaptation from pollution", "a response to environment"],a:1,t:"Inherited vs Learned Traits"},
+  {q:"Which of the following is an INHERITED trait in humans?",o:["Knowing how to ride a bike", "Speaking Spanish", "Having brown eyes", "Being able to read"],a:2,t:"Inherited vs Learned Traits"},
+  {q:"Two puppies from the same litter are raised in different homes. One learns to fetch the other does not. Their ability to fetch is...",o:["an inherited trait passed from parents", "a learned behavior based on training", "determined by their eye color", "controlled by their diet"],a:1,t:"Inherited vs Learned Traits"},
+  {q:"What is the CORRECT order of the butterfly life cycle?",o:["egg to adult to pupa to larva", "egg to larva to pupa to adult", "larva to egg to adult to pupa", "pupa to larva to egg to adult"],a:1,t:"Butterfly Life Cycle"},
+  {q:"During which stage of a butterfly life cycle does the most dramatic body change occur?",o:["Egg", "Larva caterpillar", "Pupa chrysalis", "Adult"],a:2,t:"Butterfly Life Cycle"},
+  {q:"A caterpillar spins itself into a chrysalis. What stage comes NEXT?",o:["It becomes an egg", "It hatches as a larva", "It emerges as an adult butterfly", "It grows into a pupa again"],a:2,t:"Butterfly Life Cycle"},
+  {q:"A tadpole lives in water and breathes through gills. What will this organism MOST LIKELY become?",o:["A fish", "A salamander", "An adult frog", "A water snake"],a:2,t:"Frog Life Cycle"},
+  {q:"Which stage of a frog life cycle comes right after the egg?",o:["Adult frog", "Tadpole", "Froglet", "Pupa"],a:1,t:"Frog Life Cycle"},
+  {q:"A froglet has four legs but still has a tail. What stage comes NEXT?",o:["Tadpole", "Egg", "Adult frog", "Larva"],a:2,t:"Frog Life Cycle"},
+  {q:"Which is the CORRECT order of the plant life cycle?",o:["seed to flower to seedling to adult", "seed to seedling to adult plant to flower to seed", "flower to seed to seedling to adult", "seedling to seed to adult to flower"],a:1,t:"Plant Life Cycle"},
+  {q:"Bees carry pollen from one flower to another. This is important because...",o:["it helps flowers get water", "it leads to the production of seeds", "it protects plants from insects", "it helps plants make more sunlight"],a:1,t:"Plant Life Cycle"},
+  {q:"A plant uses sunlight water and carbon dioxide to make food. What is this process called?",o:["Respiration", "Decomposition", "Photosynthesis", "Germination"],a:2,t:"Photosynthesis"},
+  {q:"Which part of a plant MAINLY captures sunlight for photosynthesis?",o:["Roots", "Stem", "Leaves", "Flowers"],a:2,t:"Photosynthesis"},
+  {q:"A student covers a plant with aluminum foil for two weeks. What would MOST LIKELY happen?",o:["The plant would grow faster", "The plant would produce more flowers", "The plant could not make food and would die", "The plant roots would grow longer"],a:2,t:"Photosynthesis"},
+  {q:"During photosynthesis plants release which gas into the air?",o:["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"],a:2,t:"Photosynthesis"},
+  {q:"Which structure is found in plant cells but NOT in animal cells?",o:["Cell membrane", "Cell wall", "Nucleus", "Cytoplasm"],a:1,t:"Plant Cells vs Animal Cells"},
+  {q:"A student sees a large central vacuole and a rigid outer wall under a microscope. This is MOST LIKELY a...",o:["muscle cell", "skin cell", "plant cell", "blood cell"],a:2,t:"Plant Cells vs Animal Cells"},
+  {q:"Chloroplasts in plant cells capture sunlight to...",o:["control what enters and leaves the cell", "store the cell DNA", "make food through photosynthesis", "break down waste in the cell"],a:2,t:"Plant Cells vs Animal Cells"},
+  {q:"A fish lives in saltwater and breathes through gills. Its BEST habitat would be...",o:["a desert", "a freshwater pond", "the ocean", "a tropical rainforest"],a:2,t:"Habitats"},
+  {q:"A desert animal would MOST LIKELY have which adaptation?",o:["Thick fur to stay warm", "The ability to store water and stay cool", "Webbed feet for swimming", "Wide flat leaves to collect rainwater"],a:1,t:"Habitats"},
+  {q:"Which animal is BEST suited for a tundra habitat?",o:["A tropical parrot", "An Arctic fox with thick white fur", "A camel with a hump", "A tree frog"],a:1,t:"Habitats"},
+  {q:"A lion catches a zebra. The lion is the predator and the zebra is the...",o:["prey", "predator", "producer", "decomposer"],a:0,t:"Predator and Prey"},
+  {q:"When the prey population decreases what MOST LIKELY happens to the predator population?",o:["The predator population increases", "The predator population decreases", "The predator population stays the same", "The predators become producers"],a:1,t:"Predator and Prey"},
+  {q:"A clownfish lives among sea anemone tentacles and both benefit. This relationship is an example of...",o:["predation", "competition", "mutualism", "parasitism"],a:2,t:"Symbiosis Mutualism Commensalism Parasitism"},
+  {q:"A tick feeds on a dog and benefits but the dog is harmed. This is an example of...",o:["mutualism", "commensalism", "competition", "parasitism"],a:3,t:"Symbiosis Mutualism Commensalism Parasitism"},
+  {q:"A bird builds its nest in a tree. The bird benefits but the tree is neither helped nor harmed. This is...",o:["mutualism", "parasitism", "commensalism", "predation"],a:2,t:"Symbiosis Mutualism Commensalism Parasitism"},
+  {q:"In a beetle population green beetles are harder for birds to see on leaves. Over many generations...",o:["The brown beetles would become green", "The green beetles would become more common", "All beetles would become the same color", "The birds would stop eating beetles"],a:1,t:"Natural Selection"},
+  {q:"Natural selection occurs when organisms with certain traits...",o:["learn new behaviors faster", "survive and reproduce more successfully than others", "change their traits to fit their environment", "share traits equally with all members"],a:1,t:"Natural Selection"},
+  {q:"A family is moving to Phoenix. To know the weather MOST of the time what should they research?",o:["The weather forecast for this week", "The temperature recorded yesterday", "The average temperature and rainfall over 30 years", "The current wind speed"],a:2,t:"Weather vs Climate"},
+  {q:"A meteorologist says it will be sunny and 85 degrees today. This statement describes...",o:["climate", "a weather pattern", "daily weather", "a long-term average"],a:2,t:"Weather vs Climate"},
+  {q:"Which of the following is an example of CLIMATE?",o:["It snowed 3 inches yesterday", "The temperature dropped 10 degrees today", "The Amazon rainforest receives about 80 inches of rain per year", "There are thunderstorms in the forecast today"],a:2,t:"Weather vs Climate"},
+  {q:"A student claims weather and climate are the same thing. The student is...",o:["correct they both describe daily conditions", "incorrect because weather is short-term and climate is long-term averages", "correct both only measure temperature", "incorrect because climate only describes oceans"],a:1,t:"Weather vs Climate"},
+  {q:"Tall dark anvil-shaped clouds that produce thunder and lightning are called...",o:["cumulus clouds", "cirrus clouds", "stratus clouds", "cumulonimbus clouds"],a:3,t:"Cumulonimbus Clouds"},
+  {q:"Thin wispy clouds found very high in the sky made of ice crystals are called...",o:["stratus clouds", "cumulus clouds", "cirrus clouds", "fog"],a:2,t:"Cirrus Clouds"},
+  {q:"Flat gray clouds covering the entire sky like a blanket causing drizzle are MOST LIKELY...",o:["cumulus clouds", "cirrus clouds", "stratus clouds", "cumulonimbus clouds"],a:2,t:"Stratus Clouds"},
+  {q:"Puffy white clouds that look like cotton balls on a sunny day are called...",o:["cirrus clouds", "stratus clouds", "fog", "cumulus clouds"],a:3,t:"Cumulus Clouds"},
+  {q:"A scientist wants to measure how fast the wind is blowing. Which instrument should she use?",o:["Thermometer", "Barometer", "Anemometer", "Rain gauge"],a:2,t:"Anemometer and Rain Gauge"},
+  {q:"A student wants to find out how much rain fell during a storm. Which instrument would BEST measure this?",o:["Thermometer", "Barometer", "Anemometer", "Rain gauge"],a:3,t:"Anemometer and Rain Gauge"},
+  {q:"A barometer measures...",o:["temperature", "wind speed", "air pressure", "amount of rainfall"],a:2,t:"Thermometer and Barometer"},
+  {q:"A thermometer shows temperature dropped from 75 to 45 degrees overnight. What did it measure?",o:["Air pressure", "Wind speed", "Temperature change", "Precipitation"],a:2,t:"Thermometer and Barometer"},
+  {q:"Water vapor cools and condenses in clouds then falls to Earth. This process describes...",o:["evaporation", "transpiration", "precipitation", "condensation"],a:2,t:"Precipitation Types"},
+  {q:"When temperatures are below freezing during a storm precipitation is MOST LIKELY to fall as...",o:["rain", "dew", "snow or sleet", "fog"],a:2,t:"Precipitation Types"},
+  {q:"A river carved a deep V-shaped valley over millions of years. This is BEST explained by...",o:["deposition of sediment", "volcanic eruption", "water erosion cutting downward through rock", "earthquakes splitting the ground"],a:2,t:"Erosion by Water"},
+  {q:"Heavy rain causes soil to wash off a hillside into a nearby stream. This is an example of...",o:["deposition", "chemical weathering", "water erosion", "condensation"],a:2,t:"Erosion by Water"},
+  {q:"In a desert wind picks up sand and blasts it against rocks slowly wearing them away. This is...",o:["water erosion", "deposition", "wind erosion", "chemical weathering"],a:2,t:"Erosion by Wind"},
+  {q:"Sand dunes form in deserts because wind...",o:["breaks down rocks into sand", "carries sand and drops it in piles", "mixes sand with water", "heats sand until it melts"],a:1,t:"Erosion by Wind"},
+  {q:"A river slows down as it reaches the ocean and drops the sediment it was carrying. This is called...",o:["erosion", "evaporation", "deposition", "weathering"],a:2,t:"Deposition"},
+  {q:"A delta forms at the mouth of a river because...",o:["the river speeds up and erodes more land", "sediment is deposited as the river slows down", "the ocean water evaporates quickly", "wind blows soil into the water"],a:1,t:"Deposition"},
+  {q:"Which process BUILDS UP land rather than wearing it away?",o:["Erosion", "Weathering", "Deposition", "Evaporation"],a:2,t:"Deposition"},
+  {q:"Water seeps into cracks in a rock and freezes in winter expanding and breaking the rock. This is...",o:["chemical weathering", "deposition", "mechanical weathering", "erosion"],a:2,t:"Mechanical Weathering"},
+  {q:"Acid rain reacts with limestone statues causing them to slowly dissolve. This is an example of...",o:["mechanical weathering", "deposition", "erosion", "chemical weathering"],a:3,t:"Chemical Weathering"},
+  {q:"Which of the following is an example of MECHANICAL weathering?",o:["Acid dissolving a rock", "Tree roots cracking a boulder", "Rust forming on iron", "Water changing a rock mineral composition"],a:1,t:"Mechanical Weathering"},
+  {q:"The Grand Canyon was formed over millions of years. Which process was MOST responsible for carving it?",o:["Wind depositing sand", "The Colorado River eroding rock downward", "Volcanic eruptions", "Earthquakes splitting the earth"],a:1,t:"How V-Shaped Canyons Form"},
+  {q:"A V-shaped canyon indicates that it was formed mainly by...",o:["glaciers moving through", "wind erosion from the sides", "a river cutting downward through rock", "deposition building up layers"],a:2,t:"How V-Shaped Canyons Form"},
+  {q:"Where do river deltas MOST commonly form?",o:["At the source of a river in mountains", "Where two rivers meet", "Where a river meets the ocean or lake", "In the middle of a straight river"],a:2,t:"River Deltas"},
+  {q:"A river delta is formed by...",o:["erosion carving away rock", "wind blowing sediment into water", "deposition of sediment where a river slows down", "glaciers melting into the sea"],a:2,t:"River Deltas"},
+  {q:"Sand dunes are MOST commonly found in...",o:["tropical rainforests", "deep ocean trenches", "deserts and coastal beaches", "frozen tundra"],a:2,t:"Sand Dunes"},
+  {q:"What causes sand dunes to form and move over time?",o:["Water erosion", "Wind carrying and depositing sand", "Earthquakes shifting the ground", "Chemical weathering of rocks"],a:1,t:"Sand Dunes"},
+  {q:"Lava from a volcano cools and hardens. The rock formed is MOST LIKELY...",o:["sedimentary", "metamorphic", "igneous", "fossil rock"],a:2,t:"Igneous Rocks"},
+  {q:"Which BEST describes how igneous rocks form?",o:["Layers of sediment are compressed over time", "Magma or lava cools and solidifies", "Rocks are changed by heat and pressure underground", "Dead organisms are preserved in rock layers"],a:1,t:"Igneous Rocks"},
+  {q:"A scientist finds a rock with visible layers and a shell fossil inside. This rock is MOST LIKELY...",o:["igneous", "metamorphic", "sedimentary", "volcanic"],a:2,t:"Sedimentary Rock Formation"},
+  {q:"Sedimentary rocks form when...",o:["magma cools underground", "sediment is compacted and cemented together over time", "rocks are heated and squeezed by pressure", "volcanoes erupt underwater"],a:1,t:"Sedimentary Rock Formation"},
+  {q:"Fossils are MOST commonly found in which type of rock?",o:["Igneous", "Metamorphic", "Sedimentary", "Volcanic"],a:2,t:"Sedimentary Rock Formation"},
+  {q:"Intense heat and pressure deep underground change one rock type into another. The new rock is called...",o:["igneous rock", "sedimentary rock", "metamorphic rock", "fossil rock"],a:2,t:"Metamorphic Rocks"},
+  {q:"Which conditions are needed to form metamorphic rock?",o:["Cooling lava on Earth surface", "Layers of sediment compressed in water", "Heat and pressure deep inside Earth", "Organisms dying in shallow water"],a:2,t:"Metamorphic Rocks"},
+  {q:"Granite is eroded then sediment compresses on ocean floor over millions of years. What rock forms?",o:["Another igneous rock", "A metamorphic rock", "A sedimentary rock", "A fossil fuel"],a:2,t:"Rock Cycle"},
+  {q:"The rock cycle shows that rocks...",o:["are permanent and never change", "can be transformed from one type to another over time", "only form near volcanoes", "cannot be broken down by weathering"],a:1,t:"Rock Cycle"},
+  {q:"Ibrahim sees the moon as a thin crescent getting larger each night. The moon is...",o:["waning crescent", "waxing crescent", "full moon", "new moon"],a:1,t:"Moon Phases Waxing and Waning"},
+  {q:"The moon appears fully lit from Earth. Two weeks later it cannot be seen. What phase follows the full moon?",o:["New moon", "Waxing gibbous", "First quarter", "Waxing crescent"],a:0,t:"Moon Phases Waxing and Waning"},
+  {q:"A student sees more than half the moon lit but it appears smaller each night. This phase is called...",o:["waxing gibbous", "waning gibbous", "first quarter", "full moon"],a:1,t:"Moon Phases Waxing and Waning"},
+  {q:"During which moon phase is the moon NOT visible from Earth?",o:["Full moon", "Third quarter", "New moon", "First quarter"],a:2,t:"Moon Phases Waxing and Waning"},
+  {q:"How many days does it take for the moon to complete one full cycle of phases?",o:["7 days", "14 days", "about 29.5 days", "365 days"],a:2,t:"Lunar Cycle 29.5 Days"},
+  {q:"A student sees a full moon tonight. About how many days until the NEXT full moon?",o:["7 days", "14 days", "29 to 30 days", "365 days"],a:2,t:"Lunar Cycle 29.5 Days"},
+  {q:"Ocean tides are MAINLY caused by...",o:["wind pushing water toward shore", "the rotation of Earth", "the gravitational pull of the moon", "the sun heating the ocean water"],a:2,t:"Tides and the Moon"},
+  {q:"High tides occur when...",o:["the moon is farthest from Earth", "the moon gravity pulls ocean water toward it", "the sun heats ocean water causing it to rise", "winds push water onto the shore"],a:1,t:"Tides and the Moon"},
+  {q:"What is the correct order of planets from the sun?",o:["Mercury Venus Earth Mars Jupiter Saturn Uranus Neptune", "Venus Mercury Earth Mars Saturn Jupiter Neptune Uranus", "Mercury Earth Venus Mars Jupiter Saturn Uranus Neptune", "Earth Mercury Venus Mars Jupiter Saturn Uranus Neptune"],a:0,t:"Solar System Planet Order"},
+  {q:"Which planet is CLOSEST to the sun?",o:["Venus", "Earth", "Mercury", "Mars"],a:2,t:"Solar System Planet Order"},
+  {q:"Which planet is LARGEST in our solar system?",o:["Saturn", "Neptune", "Earth", "Jupiter"],a:3,t:"Solar System Planet Order"},
+  {q:"The inner planets are different from the outer planets because the inner planets...",o:["are much larger and made of gas", "are rocky and smaller", "have more moons", "are farther from the asteroid belt"],a:1,t:"Inner vs Outer Planets"},
+  {q:"Jupiter Saturn Uranus and Neptune are gas giants because they...",o:["are close to the sun", "are mostly made of gas with no solid surface", "are the smallest planets", "orbit the sun fastest"],a:1,t:"Inner vs Outer Planets"},
+  {q:"The thinnest layer of Earth that we live on is called the...",o:["mantle", "outer core", "inner core", "crust"],a:3,t:"Earth Layers Crust Mantle Core"},
+  {q:"Which layer of Earth is made of solid iron at the very center?",o:["Crust", "Mantle", "Outer core", "Inner core"],a:3,t:"Earth Layers Crust Mantle Core"},
+  {q:"The layer of Earth that contains melted rock that moves slowly is the...",o:["crust", "mantle", "inner core", "atmosphere"],a:1,t:"Earth Layers Crust Mantle Core"},
+  {q:"When a volcano erupts which material comes out from inside Earth?",o:["Sediment", "Magma which becomes lava", "Metamorphic rock", "Compressed fossils"],a:1,t:"Volcanoes"},
+  {q:"Volcanoes form at locations where...",o:["rivers meet the ocean", "magma from inside Earth pushes through the crust", "two sedimentary layers compress", "weathering breaks down surface rocks"],a:1,t:"Volcanoes"},
+  {q:"Earthquakes occur when...",o:["too much sediment builds up on the surface", "plates in Earth crust suddenly move and release energy", "magma cools too quickly underground", "rivers erode too much rock"],a:1,t:"Earthquakes and Faults"},
+  {q:"A fault is BEST described as...",o:["a layer of sedimentary rock", "a crack in Earth crust where plates move", "a type of metamorphic rock", "the boundary between mantle and crust"],a:1,t:"Earthquakes and Faults"},
+  {q:"A scientist finds ancient animal bones preserved in sedimentary rock. These are called...",o:["metamorphic deposits", "igneous inclusions", "fossils", "mineral crystals"],a:2,t:"How Fossils Form"},
+  {q:"Fossils form MOST often when an organism...",o:["is burned in a volcano", "is quickly buried in sediment before it decays", "lives at the top of mountains", "is struck by lightning"],a:1,t:"How Fossils Form"},
+  {q:"What can scientists learn from fossils?",o:["The future climate of an area", "What organisms looked like that lived long ago", "How rocks will change in the future", "The exact age of igneous rocks"],a:1,t:"How Fossils Form"},
+  {q:"Coal forms over millions of years from...",o:["cooling lava underground", "layers of dead plants compressed under heat and pressure", "sediment deposited at the bottom of oceans", "metamorphic rock that melts and reforms"],a:1,t:"Coal Formation from Peat"},
+  {q:"A diagram shows peat turning into soft coal then hard coal as depth increases. What does increasing depth represent?",o:["More exposure to sunlight", "Increasing heat and pressure", "More water covering the material", "Less oxygen in the atmosphere"],a:1,t:"Coal Formation from Peat"},
+  {q:"Why does coal formation take millions of years?",o:["Because plants grow very slowly", "Because heat and pressure must build up gradually at great depth", "Because it requires volcanic eruptions", "Because it only forms in oceans"],a:1,t:"Coal Formation from Peat"},
+  {q:"Coal oil and natural gas are called fossil fuels because they...",o:["are found near fossils in museums", "formed from remains of ancient living organisms over millions of years", "are used to make fossils", "are found only in volcanic rock"],a:1,t:"Fossil Fuels Oil and Natural Gas"},
+  {q:"Which of the following is a problem with burning fossil fuels?",o:["They produce too much oxygen", "They release carbon dioxide which contributes to climate change", "They make the air too cold", "They slow down erosion"],a:1,t:"Fossil Fuels Oil and Natural Gas"},
+  {q:"A student heats an ice cube until it melts then becomes steam. What changes occurred?",o:["Solid to liquid to gas", "Gas to liquid to solid", "Liquid to solid to gas", "Gas to solid to liquid"],a:0,t:"States of Matter Solid Liquid Gas"},
+  {q:"Which property BEST describes a gas?",o:["It has a definite shape and definite volume", "It has a definite volume but takes the shape of its container", "It has no definite shape and expands to fill its container", "It cannot be compressed"],a:2,t:"States of Matter Solid Liquid Gas"},
+  {q:"Ice liquid water and water vapor are all the same substance. What is different about them?",o:["Their chemical makeup", "Their state of matter", "Their mass", "Their color"],a:1,t:"States of Matter Solid Liquid Gas"},
+  {q:"A student cuts paper into tiny pieces. This is BEST described as a...",o:["chemical change because it cannot be undone", "physical change because the paper is still paper", "chemical change because new substances formed", "physical change because energy was released"],a:1,t:"Physical vs Chemical Changes"},
+  {q:"Which of the following is evidence that a CHEMICAL change has occurred?",o:["The substance was cut in half", "Ice melted into water", "A new gas was produced and color changed", "A liquid was poured into a different container"],a:2,t:"Physical vs Chemical Changes"},
+  {q:"Burning wood to produce ash and smoke is an example of a...",o:["physical change because the wood still exists", "chemical change because new substances are formed", "physical change because heat is involved", "chemical change because the wood gets smaller"],a:1,t:"Physical vs Chemical Changes"},
+  {q:"Which of the following is a PHYSICAL change?",o:["Baking a cake", "Rusting iron", "Melting butter", "Burning gasoline"],a:2,t:"Physical vs Chemical Changes"},
+  {q:"Salt is stirred into water until it completely dissolves. This is an example of a...",o:["mixture", "solution", "chemical change", "physical change"],a:1,t:"Mixtures vs Solutions"},
+  {q:"A student mixes sand and iron filings together. This is BEST described as a...",o:["solution because the substances are evenly mixed", "mixture because the substances can be separated", "chemical change because new substances formed", "solution because you cannot see both substances"],a:1,t:"Mixtures vs Solutions"},
+  {q:"What is the BEST way to separate a mixture of sand and water?",o:["Evaporation", "Filtration", "Dissolving", "Burning"],a:1,t:"Mixtures vs Solutions"},
+  {q:"Two blocks are the same size but one is much heavier. Which block has greater DENSITY?",o:["The lighter block", "The heavier block", "They have the same density", "Density cannot be determined without color"],a:1,t:"Mass Volume Density"},
+  {q:"An object sinks in water. What does this tell you about the object density compared to water?",o:["It is less dense than water", "It is equally dense as water", "It is more dense than water", "Density has nothing to do with sinking"],a:2,t:"Mass Volume Density"},
+  {q:"Which tool would a student use to measure the MASS of a rock?",o:["Ruler", "Graduated cylinder", "Balance scale", "Thermometer"],a:2,t:"Mass Volume Density"},
+  {q:"A student drops a basketball and tennis ball from the same height. Ignoring air resistance which hits the ground FIRST?",o:["The basketball because it is heavier", "The tennis ball because it is lighter", "They hit the ground at the same time", "The tennis ball because it is smaller"],a:2,t:"Gravity"},
+  {q:"Gravity is the force that...",o:["pushes objects away from Earth", "attracts objects with mass toward each other", "makes objects float in water", "only acts on heavy objects"],a:1,t:"Gravity"},
+  {q:"A student pushes a book across rough wood then across smooth glass. On which surface is friction GREATER?",o:["The smooth glass surface", "The rough wooden table", "Friction is the same on both", "Neither surface creates friction"],a:1,t:"Friction"},
+  {q:"Friction between two surfaces ALWAYS...",o:["speeds up moving objects", "produces light energy", "opposes or slows down motion", "increases as surfaces become smoother"],a:2,t:"Friction"},
+  {q:"A student brings the north pole of one magnet near the north pole of another. What will happen?",o:["The magnets will attract each other", "The magnets will repel each other", "Nothing will happen", "The magnets will stick permanently"],a:1,t:"Magnetism"},
+  {q:"Which material would be MOST attracted to a magnet?",o:["Plastic ruler", "Wooden pencil", "Iron nail", "Glass cup"],a:2,t:"Magnetism"},
+  {q:"A seesaw is a lever. If a heavy person sits close to center and a lighter person sits far away...",o:["The heavier person side would always go down", "The lighter person could balance or lift the heavier person", "Both sides would stay perfectly balanced", "The lever would break"],a:1,t:"Levers"},
+  {q:"A lever makes work easier by...",o:["increasing the distance you move the load", "multiplying force so less effort is needed to move a load", "decreasing the amount of work done", "removing friction from the system"],a:1,t:"Levers"},
+  {q:"A construction worker uses a pulley to lift heavy materials. Pulleys help by...",o:["eliminating the need for any force", "changing the direction of force and reducing effort needed", "increasing the weight of the load", "creating energy from nothing"],a:1,t:"Pulleys"},
+  {q:"A ramp is used to load boxes into a truck. The BEST reason for using the ramp is...",o:["It increases the weight of the boxes", "It allows a smaller force to be applied over a longer distance", "It reduces the total work needed", "It makes the boxes lighter"],a:1,t:"Inclined Planes"},
+  {q:"A screw and a wedge are both examples of...",o:["pulleys", "modified inclined planes", "levers", "wheel and axle machines"],a:1,t:"Inclined Planes"},
+  {q:"A doorknob is a wheel and axle. Turning the large knob turns the small axle. This simple machine...",o:["eliminates friction", "multiplies force and makes turning easier", "increases the distance the door moves", "decreases the speed of the door"],a:1,t:"Wheel and Axle"},
+  {q:"A bulb lights with copper wire but not rubber. Copper is a conductor and rubber is a...",o:["conductor", "insulator", "semiconductor", "magnet"],a:1,t:"Conductors and Insulators"},
+  {q:"Which material would make the BEST electrical conductor?",o:["Plastic", "Wood", "Silver metal", "Glass"],a:2,t:"Conductors and Insulators"},
+  {q:"Electrical wire is coated with plastic. The purpose of the plastic coating is to...",o:["make the wire stronger", "conduct electricity better", "insulate the wire and prevent electrical shock", "keep the wire from rusting"],a:2,t:"Conductors and Insulators"},
+  {q:"A student shines a flashlight at a mirror and the light bounces off. This is an example of...",o:["refraction", "absorption", "reflection", "transmission"],a:2,t:"Light Reflection"},
+  {q:"When light hits a smooth shiny surface it...",o:["is completely absorbed", "bends and slows down", "bounces off at an equal angle", "scatters in all directions"],a:2,t:"Light Reflection"},
+  {q:"A pencil in a glass of water appears bent at the water surface. This is caused by...",o:["reflection of light", "the water magnifying the pencil", "refraction because light bends as it moves between materials", "the pencil actually bending in water"],a:2,t:"Light Refraction"},
+  {q:"Refraction occurs when light...",o:["bounces off a surface", "changes speed as it moves from one material to another", "is absorbed by a dark object", "travels in a straight line through air"],a:1,t:"Light Refraction"},
+  {q:"A metal spoon in a hot bowl of soup becomes hot. Energy moved through the spoon by...",o:["convection", "radiation", "conduction", "evaporation"],a:2,t:"Conduction Convection Radiation"},
+  {q:"Hot air rising from a campfire and cold air sinking is an example of...",o:["conduction", "radiation", "convection", "reflection"],a:2,t:"Conduction Convection Radiation"},
+  {q:"The sun warms Earth even though they are far apart with no matter between them. This heat transfer is called...",o:["conduction", "convection", "radiation", "condensation"],a:2,t:"Conduction Convection Radiation"},
+  {q:"Sound travels FASTEST through which material?",o:["Air", "A vacuum with no matter", "Water", "Steel"],a:3,t:"Sound Waves"},
+  {q:"A student plucks a guitar string hard then softly. What changes between the two sounds?",o:["Pitch", "Speed of sound", "Volume", "The type of wave"],a:2,t:"Sound Waves"},
+  {q:"Sound is a type of energy that travels as...",o:["light waves", "electrical signals", "vibrations through matter", "magnetic fields"],a:2,t:"Sound Waves"},
+  {q:"Which of the following objects has the MOST kinetic energy?",o:["A parked car", "A rolling ball at 5 mph", "A sprinting cheetah at 70 mph", "A person standing still"],a:2,t:"Kinetic Energy"},
+  {q:"As a skateboarder rolls faster down a ramp their kinetic energy...",o:["decreases", "stays the same", "increases", "converts to potential energy"],a:2,t:"Kinetic Energy"},
+  {q:"A rock sits at the top of a hill. Which BEST describes its energy?",o:["Kinetic energy because it could roll", "Potential energy because of its position", "Thermal energy because it is warm", "No energy because it is not moving"],a:1,t:"Potential Energy"},
+  {q:"A stretched rubber band has what type of energy stored in it?",o:["kinetic", "thermal", "elastic potential", "electrical"],a:2,t:"Potential Energy"},
+  {q:"A battery in a flashlight converts chemical energy into...",o:["heat energy only", "electrical energy which then becomes light", "mechanical energy", "nuclear energy"],a:1,t:"Electrical Energy"},
+  {q:"Which is an example of electrical energy being converted to light energy?",o:["A ball rolling down a hill", "A candle burning", "A light bulb glowing", "A rubber band snapping"],a:2,t:"Electrical Energy"},
+  {q:"A student thinks plants watered with sparkling water will grow taller. This is BEST described as a...",o:["conclusion", "data table", "hypothesis", "variable"],a:2,t:"Hypothesis"},
+  {q:"A good hypothesis should be...",o:["a question that cannot be answered", "a testable prediction about what will happen", "a summary of results", "a list of materials needed"],a:1,t:"Hypothesis"},
+  {q:"A student tests how fertilizer amount affects plant growth. The amount of fertilizer is the...",o:["dependent variable", "controlled variable", "independent variable", "responding variable"],a:2,t:"Independent and Dependent Variables"},
+  {q:"In an experiment testing how temperature affects dissolving speed what is the DEPENDENT variable?",o:["The amount of sugar used", "The size of the container", "The speed at which the sugar dissolves", "The type of sugar used"],a:2,t:"Independent and Dependent Variables"},
+  {q:"A student keeps pots soil water and sunlight the same for all plants in her experiment. These are the...",o:["independent variables", "dependent variables", "controlled variables", "hypotheses"],a:2,t:"Controlled Variables"},
+  {q:"Why is it important to control variables in an experiment?",o:["To make the experiment take less time", "To ensure that only one variable is being tested at a time", "To increase the number of results", "To make the experiment more complicated"],a:1,t:"Controlled Variables"},
+  {q:"A bar graph shows Plant A = 12cm Plant B = 8cm Plant C = 15cm. Which plant grew the TALLEST?",o:["Plant A", "Plant B", "Plant C", "They all grew the same"],a:2,t:"Reading Graphs and Charts"},
+  {q:"A line graph shows 60 degrees at 8am and 85 degrees at 2pm then 70 degrees at 8pm. When was it HIGHEST?",o:["8am", "2pm", "8pm", "The temperature never changed"],a:1,t:"Reading Graphs and Charts"},
+  {q:"Three plants watered with different amounts. The most watered plant grew tallest. What conclusion is BEST supported?",o:["All plants need the same amount of water", "More water leads to greater plant growth", "Water has no effect on plant growth", "The plants grew tall because of sunlight not water"],a:1,t:"Drawing Conclusions from Data"},
+  {q:"A ball rolled on carpet travels shorter than on tile. What conclusion does this support?",o:["Carpet and tile have no effect on motion", "The ball was heavier on carpet", "Carpet creates more friction than tile slowing the ball", "Tile creates more friction than carpet"],a:2,t:"Drawing Conclusions from Data"},
+  {q:"A scientist builds a model of the solar system. Models are useful in science because they...",o:["are always perfectly accurate", "help explain and visualize things that are hard to observe directly", "replace the need for real experiments", "must be the same size as the real object"],a:1,t:"Scientific Models"},
+  {q:"A student builds a model of Earth layers using different colored clay. What is a LIMITATION of this model?",o:["It shows too many layers", "It is the wrong shape", "It does not show the extreme heat and pressure inside Earth", "It takes too long to make"],a:2,t:"Scientific Models"},
+];
+
+const TOPIC_ICONS = {"Food Webs":"🕸️","Food Chains":"⛓️","Producers Consumers Decomposers":"🌿","Ecosystems":"🌍","Animal Adaptations":"🦎","Inherited vs Learned Traits":"🧬","Butterfly Life Cycle":"🦋","Frog Life Cycle":"🐸","Plant Life Cycle":"🌱","Photosynthesis":"☀️","Plant Cells vs Animal Cells":"🔬","Habitats":"🏕️","Predator and Prey":"🦁","Symbiosis Mutualism Commensalism Parasitism":"🤝","Natural Selection":"🧬","Weather vs Climate":"🌦️","Cumulonimbus Clouds":"⛈️","Cirrus Clouds":"☁️","Stratus Clouds":"🌫️","Cumulus Clouds":"⛅","Anemometer and Rain Gauge":"💧","Thermometer and Barometer":"🌡️","Precipitation Types":"🌧️","Erosion by Water":"💧","Erosion by Wind":"💨","Deposition":"🏖️","Mechanical Weathering":"🪨","Chemical Weathering":"⚗️","How V-Shaped Canyons Form":"🏔️","River Deltas":"🌊","Sand Dunes":"🏜️","Igneous Rocks":"🌋","Sedimentary Rock Formation":"📚","Metamorphic Rocks":"💎","Rock Cycle":"🔄","Moon Phases Waxing and Waning":"🌙","Lunar Cycle 29.5 Days":"🌕","Tides and the Moon":"🌊","Solar System Planet Order":"🪐","Inner vs Outer Planets":"🌌","Earth Layers Crust Mantle Core":"🌐","Volcanoes":"🌋","Earthquakes and Faults":"📳","How Fossils Form":"🦴","Coal Formation from Peat":"⛏️","Fossil Fuels Oil and Natural Gas":"⛽","States of Matter Solid Liquid Gas":"🧪","Physical vs Chemical Changes":"🔬","Mixtures vs Solutions":"⚗️","Mass Volume Density":"⚖️","Gravity":"🍎","Friction":"🛑","Magnetism":"🧲","Levers":"⚖️","Pulleys":"🏗️","Inclined Planes":"📐","Wheel and Axle":"⚙️","Conductors and Insulators":"⚡","Light Reflection":"🪞","Light Refraction":"🌈","Conduction Convection Radiation":"🔥","Sound Waves":"🔊","Kinetic Energy":"⚡","Potential Energy":"🏔️","Electrical Energy":"💡","Hypothesis":"🔬","Independent and Dependent Variables":"📊","Controlled Variables":"✅","Reading Graphs and Charts":"📈","Drawing Conclusions from Data":"🎯","Scientific Models":"🧩"};
+
+let deck=[], hp=100, score=0, streak=0, bestStreak=0, correctCount=0, totalCount=0, enemyHp=100, timerInt=null, timeLeft=20, answered=false;
+let globalStats={best:0,bestStreak:0,games:0};
+try{const s=JSON.parse(localStorage.getItem('sciWars')||'{}');if(s.best)globalStats=s;}catch(e){}
+updateHome();
+
+// STARS
+const starsEl=document.getElementById('stars');
+for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+1;s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s`;starsEl.appendChild(s);}
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function updateHome(){document.getElementById('hTotalScore').textContent=globalStats.best;document.getElementById('hBestStreak').textContent=globalStats.bestStreak;document.getElementById('hGames').textContent=globalStats.games;}
+
+function startGame(){
+  hp=100;score=0;streak=0;bestStreak=0;correctCount=0;totalCount=0;enemyHp=100;answered=false;
+  deck=[...QUESTIONS].sort(()=>Math.random()-0.5);
+  updateHUD();showScreen('gameScreen');
+  startMusic();
+  showQuestion();
+}
+
+function getDeck(){if(deck.length===0)deck=[...QUESTIONS].sort(()=>Math.random()-0.5);return deck.pop();}
+
+function showQuestion(){
+  answered=false;clearTimer();
+  document.getElementById('feedbackDiv').className='feedback';
+  document.getElementById('nxtBtn').classList.remove('show');
+  const q=getDeck();
+  const remaining=deck.length;
+  document.getElementById('qCounter').textContent=`Question ${171-remaining} · ${q.t}`;
+  const icon=TOPIC_ICONS[q.t]||'🧬';
+  document.getElementById('enemySprite').textContent=icon;
+  document.getElementById('enemyTopic').textContent=q.t.toUpperCase();
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('enemyHpFill').style.width=enemyHp+'%';
+  const opts=document.getElementById('optionsDiv');
+  opts.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.o.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span>${opt}`;
+    btn.onclick=()=>pickAnswer(i,q.a,q,btn,opts);
+    opts.appendChild(btn);
+  });
+  startTimer(q.a,q,opts);
+}
+
+function startTimer(correct,q,opts){
+  timeLeft=20;
+  const ring=document.getElementById('timerRing');
+  const txt=document.getElementById('timerTxt');
+  clearTimer();
+  timerInt=setInterval(()=>{
+    timeLeft--;
+    ring.style.strokeDashoffset=125.6*(1-timeLeft/20);
+    txt.textContent=timeLeft;
+    if(timeLeft<=5){ring.style.stroke='var(--red)';txt.style.color='var(--red)';}
+    else{ring.style.stroke='var(--accent)';txt.style.color='var(--accent)';}
+    if(timeLeft<=0){clearTimer();if(!answered)timeUp(correct,q,opts);}
+  },1000);
+}
+function clearTimer(){if(timerInt){clearInterval(timerInt);timerInt=null;}}
+
+function timeUp(correct,q,opts){
+  answered=true;
+  Array.from(opts.children).forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('reveal');});
+  showFeedback(false,'⏰ Time up! '+q.q.substring(0,40)+'... Answer: '+q.o[correct]);
+  streak=0;takeDamage(20);updateHUD();
+  document.getElementById('nxtBtn').classList.add('show');
+}
+
+function pickAnswer(picked,correct,q,btn,opts){
+  if(answered)return;answered=true;clearTimer();totalCount++;
+  Array.from(opts.children).forEach((b,i)=>{b.disabled=true;if(i===correct)b.classList.add('reveal');});
+  if(picked===correct){
+    btn.classList.remove('reveal');btn.classList.add('correct');
+    correctCount++;streak++;if(streak>bestStreak)bestStreak=streak;
+    const pts=Math.max(10,10+streak*5+Math.floor(timeLeft*2));
+    score+=pts;
+    enemyHp=Math.max(0,enemyHp-25);
+    document.getElementById('enemyHpFill').style.width=enemyHp+'%';
+    showFeedback(true,'🔥 Correct! +'+pts+' pts');
+    spawnDmg('+'+pts,true,btn);
+    if(streak===3)showCombo('TRIPLE KILL! 🔥');
+    else if(streak===5)showCombo('UNSTOPPABLE! ⚡');
+    else if(streak===7)showCombo('GODLIKE! 💀');
+    else if(streak>=10)showCombo('LEGENDARY!! 👑');
+  }else{
+    btn.classList.add('wrong');streak=0;takeDamage(15);
+    showFeedback(false,'💀 Wrong! Correct: '+q.o[correct]);
+    spawnDmg('-15 HP',false,btn);
+  }
+  updateHUD();
+  document.getElementById('nxtBtn').classList.add('show');
+  if(hp<=0)setTimeout(()=>endGame(),1200);
+}
+
+function takeDamage(n){
+  hp=Math.max(0,hp-n);
+  const f=document.getElementById('hpFill');
+  f.style.width=hp+'%';
+  f.style.background=hp<=30?'linear-gradient(90deg,#ff1744,#ff6090)':hp<=60?'linear-gradient(90deg,#ffab00,#ffd740)':'linear-gradient(90deg,#00e676,#69f0ae)';
+}
+function updateHUD(){document.getElementById('hudScore').textContent=score;document.getElementById('hudStreak').textContent=streak+'🔥';}
+function showFeedback(ok,msg){const f=document.getElementById('feedbackDiv');f.className='feedback '+(ok?'correct':'wrong');f.textContent=msg;}
+function spawnDmg(txt,good,ref){const el=document.createElement('div');el.className='dmg-float';el.style.color=good?'var(--green)':'var(--red)';el.textContent=txt;const r=ref.getBoundingClientRect();el.style.left=(r.left+r.width/2-20)+'px';el.style.top=(r.top-10)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1200);}
+function showCombo(txt){const el=document.createElement('div');el.className='combo';el.textContent=txt;document.body.appendChild(el);setTimeout(()=>el.remove(),1500);}
+function nextQuestion(){document.getElementById('nxtBtn').classList.remove('show');showQuestion();}
+
+function endGame(){
+  clearTimer();stopMusic();
+  const acc=totalCount>0?Math.round(correctCount/totalCount*100):0;
+  document.getElementById('goSprite').textContent=score>200?'🏆':'💀';
+  document.getElementById('goTitle').textContent=score>200?'VICTORY!':'GAME OVER';
+  document.getElementById('goTitle').style.color=score>200?'var(--gold)':'var(--red)';
+  document.getElementById('finalScore').innerHTML=score+' <span style="font-size:1.2rem;color:var(--muted)">PTS</span>';
+  document.getElementById('goCorrect').textContent=correctCount;
+  document.getElementById('goStreak').textContent=bestStreak;
+  document.getElementById('goAccuracy').textContent=acc+'%';
+  if(score>globalStats.best)globalStats.best=score;
+  if(bestStreak>globalStats.bestStreak)globalStats.bestStreak=bestStreak;
+  globalStats.games++;
+  try{localStorage.setItem('sciWars',JSON.stringify(globalStats));}catch(e){}
+  updateHome();showScreen('gameoverScreen');
+}
+
+// MUSIC
+let audioCtx=null,musicPlaying=false,musicNodes=[];
+function initAudio(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();}
+function playNote(freq,start,dur,vol=0.08,type='square'){if(!audioCtx||!musicPlaying)return;const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();osc.connect(gain);gain.connect(audioCtx.destination);osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(vol,start+0.01);gain.gain.linearRampToValueAtTime(0,start+dur-0.01);osc.start(start);osc.stop(start+dur);musicNodes.push(osc);}
+function playBeat(){
+  if(!audioCtx||!musicPlaying)return;
+  const bpm=140,beat=60/bpm,loop=beat*8,t=audioCtx.currentTime;
+  [[523,0],[659,0.5],[784,1],[880,1.5],[784,2],[659,2.5],[523,3],[440,3.5],[523,4],[659,4.5],[784,5],[1047,5.5],[880,6],[784,6.5],[659,7],[523,7.5]].forEach(([f,i])=>playNote(f,t+i*beat*0.5,beat*0.45,0.07,'square'));
+  [130,130,165,174,130,130,196,174].forEach((f,i)=>playNote(f,t+i*beat,beat*0.85,0.1,'sawtooth'));
+  for(let i=0;i<16;i++)playNote(1200,t+i*beat*0.5,0.05,0.025,'triangle');
+  setTimeout(()=>{if(musicPlaying)playBeat();},(loop-0.1)*1000);
+}
+function startMusic(){initAudio();if(!musicPlaying){musicPlaying=true;playBeat();document.getElementById('musicBtn').textContent='🎵 MUSIC ON';}}
+function stopMusic(){musicPlaying=false;musicNodes.forEach(n=>{try{n.stop()}catch(e){}});musicNodes=[];document.getElementById('musicBtn').textContent='🎵 MUSIC OFF';}
+function toggleMusic(){if(musicPlaying)stopMusic();else startMusic();}
+</script>
+</body>
+</html>
